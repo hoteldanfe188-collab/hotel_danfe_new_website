@@ -122,7 +122,7 @@ summary { display: inline-flex; align-items: center; min-height: 40px; cursor: p
 
 @media (max-width: 1100px) { .card { grid-column: span max(6, var(--w)); } .two, .two.even { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
-  .shell { display: block; height: auto; padding: 8px; } .bar { gap: 4px; } .bar [role=search] { flex: 1 1 0; } .main { height: auto; min-height: calc(100dvh - 16px); padding: 10px 12px 96px; border-radius: 22px; } .only-small { display: inline-flex; }
+  .shell { display: block; height: auto; padding: 8px; } .bar { gap: 4px; } .bar [role=search] { flex: 1 1 0; } .main { height: auto; min-height: calc(100dvh - 16px); padding: 10px 12px 96px; border-radius: 22px; overflow: clip; } .only-small { display: inline-flex; }
   .side { display: none; position: fixed; inset: 8px auto 8px 8px; z-index: 11; width: 264px; padding: 16px 12px; overflow-y: auto; background: var(--solid); } .side.open { display: block; } .side .count { margin-left: auto; }
   .shade { display: block; position: fixed; inset: 0; z-index: 10; border: 0; background: rgb(0 0 0 / .45); } .who { min-width: 40px; padding: 0; } .who span, .next { display: none; } .side nav a { height: 44px; }
 }
