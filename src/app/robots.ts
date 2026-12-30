@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/seo";
 export const dynamic = "force-dynamic";
+// All search engines and AI search assistants may read the public pages.
 export default function robots(): MetadataRoute.Robots {
-  const site = process.env.SITE_URL?.replace(/\/$/, "");
-  return { rules: { userAgent: "*", disallow: "/staff" }, ...(site && { sitemap: `${site}/sitemap.xml` }) };
+  return { rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api"] }, sitemap: `${siteUrl()}/sitemap.xml` };
 }

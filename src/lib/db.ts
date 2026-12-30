@@ -1,4 +1,4 @@
-import { schema, sampleRooms } from "./schema.ts";
+import { schema } from "./schema.ts";
 
 type Row = Record<string, any>;
 export type Queryable = {
@@ -30,7 +30,7 @@ async function openPostgres(url: string): Promise<Database> {
   // The lock stops two servers that start together from both creating tables.
   await transaction(async (tx) => {
     await tx.query("select pg_advisory_xact_lock(7264001)");
-    await tx.query(schema + sampleRooms);
+    await tx.query(schema);
   });
   return { query: (text, params) => pool.query(text, params) as any, transaction, close: () => pool.end() };
 }
@@ -38,7 +38,7 @@ async function openPostgres(url: string): Promise<Database> {
 export async function openLocal(dir?: string): Promise<Database> {
   const { PGlite } = await import("@electric-sql/pglite");
   const db = await PGlite.create(dir);
-  await db.exec(schema + sampleRooms);
+  await db.exec(schema);
   return {
     query: (text, params) => db.query(text, params) as any,
     transaction: (fn) => db.transaction((tx) => fn(tx as unknown as Queryable)) as any,

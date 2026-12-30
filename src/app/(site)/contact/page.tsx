@@ -1,26 +1,31 @@
-import type { Metadata } from "next";
-import { getDetails } from "@/lib/hotel";
-import { ContactForm } from "./ContactForm";
-export const metadata: Metadata = { title: "Contact", description: "Phone, email, address and directions for Hotel Danfe." };
+import { EnquiryForm } from "@/components/EnquiryForm";
+import { Map } from "@/components/Map";
+import { RichText } from "@/components/RichText";
+import { enquiryChoices } from "@/lib/choices";
+import { getSettings } from "@/lib/hotel";
+import { hotelFacts, JsonLd, pageMeta } from "@/lib/seo";
+export const generateMetadata = () => pageMeta("/contact");
 export default async function Contact() {
-  const d = await getDetails();
-  const soon = <span className="soft">To be added</span>;
+  const [s, choices] = await Promise.all([getSettings(), enquiryChoices()]);
+  const whatsapp = s.whatsapp.replace(/\D/g, "");
   return (
     <section className="band">
+      <JsonLd data={await hotelFacts()} />
       <h1>Contact</h1>
       <div className="split">
+        <div><h2>Send an enquiry</h2><EnquiryForm kind="contact" {...choices} /></div>
         <div>
           <dl className="facts">
-            <div><dt>Phone</dt><dd>{d.phone ? <a href={`tel:${d.phone.replace(/[^+\d]/g, "")}`}>{d.phone}</a> : soon}</dd></div>
-            <div><dt>Email</dt><dd>{d.email ? <a href={`mailto:${d.email}`}>{d.email}</a> : soon}</dd></div>
-            <div><dt>Address</dt><dd className="lines">{d.address || soon}{d.map_url && <><br /><a href={d.map_url}>Open the map</a></>}</dd></div>
-            <div><dt>Check-in</dt><dd>{d.check_in_time || soon}</dd></div>
-            <div><dt>Check-out</dt><dd>{d.check_out_time || soon}</dd></div>
+            {s.phone && <div><dt>Phone</dt><dd><a href={`tel:${s.phone.replace(/[^+\d]/g, "")}`}>{s.phone}</a></dd></div>}
+            {s.email && <div><dt>Email</dt><dd><a href={`mailto:${s.email}`}>{s.email}</a></dd></div>}
+            {whatsapp.length > 6 && <div><dt>WhatsApp</dt><dd><a href={`https://wa.me/${whatsapp}`} rel="noopener">{s.whatsapp}</a></dd></div>}
+            <div><dt>Address</dt><dd className="lines">{s.address}</dd></div>
+            {s.check_in_time && <div><dt>Check-in</dt><dd>{s.check_in_time}</dd></div>}
+            {s.check_out_time && <div><dt>Check-out</dt><dd>{s.check_out_time}</dd></div>}
           </dl>
-          {d.directions && <><h2>How to get here</h2><p className="lines">{d.directions}</p></>}
-          {d.cancellation && <><h2>Cancellation</h2><p className="lines">{d.cancellation}</p></>}
+          {s.map_query && <Map place={s.map_query} />}
+          {s.directions && <><h2>How to get here</h2><RichText text={s.directions} /></>}
         </div>
-        <div><h2>Send a message</h2><ContactForm /></div>
       </div>
     </section>
   );

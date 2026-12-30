@@ -10,19 +10,23 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test tests/*.test.ts"
+    "test": "node --test tests/*.test.ts",
+    "reset-link": "node --env-file-if-exists=.env.local scripts/reset-link.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@fontsource/mukta": "^6.0.0",
     "@fontsource/rozha-one": "^6.0.0",
+    "lucide-react": "^1.96.0",
     "next": "^16.5.3",
+    "nodemailer": "^11.4.1",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
