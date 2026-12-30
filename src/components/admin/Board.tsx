@@ -3,7 +3,7 @@ import { ArrowDownRight, GripVertical, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { saveBoard } from "@/app/admin/(in)/actions";
 
-export type Card = { id: string; title: string; w: number; h: number; body: ReactNode; shown?: boolean };
+export type Card = { id: string; title: string; w: number; h: number; body: ReactNode; tone?: "copper" | "sky" | "teal" | "amber" | "night"; shown?: boolean };
 /** Follows the pointer until it is let go. On the window, because a card that changes place would lose a captured pointer. */
 function follow(go: (e: PointerEvent) => void, end = () => {}) {
   const stop = new AbortController(), { signal } = stop;
@@ -22,7 +22,7 @@ function read(saved: string, cards: Card[]): Spot[] {
 }
 
 /** A dashboard of cards that can be moved, resized, removed and added. The layout is saved for each person. */
-export function Board({ cards, saved }: { cards: Card[]; saved: string }) {
+export function Board({ cards, saved, children }: { cards: Card[]; saved: string; children?: ReactNode }) {
   const [spots, setSpots] = useState(() => read(saved, cards)), [moving, setMoving] = useState(""), [adding, setAdding] = useState(false);
   const grid = useRef<HTMLDivElement>(null), first = useRef(true);
   useEffect(() => {
@@ -64,6 +64,7 @@ export function Board({ cards, saved }: { cards: Card[]; saved: string }) {
     <>
       <div className="head"><h1>Dashboard</h1>
         <div className="buttons">
+          {children}
           <button className="button plain" onClick={() => setSpots(read("", cards))}>Reset layout</button>
           <button className="button" onClick={() => setAdding(!adding)} aria-expanded={adding}><Plus size={18} strokeWidth={1.5} aria-hidden />Add card</button>
         </div>
@@ -75,7 +76,7 @@ export function Board({ cards, saved }: { cards: Card[]; saved: string }) {
         {spots.map((s, i) => {
           const card = cards.find((c) => c.id === s.id)!;
           return (
-            <section key={s.id} data-card={s.id} className={moving === s.id ? "glass card moving" : "glass card"} style={{ "--w": s.w, "--h": s.h } as React.CSSProperties} aria-label={card.title}>
+            <section key={s.id} data-card={s.id} className={`glass card ${card.tone ?? ""} ${moving === s.id ? "moving" : ""}`} style={{ "--w": s.w, "--h": s.h } as React.CSSProperties} aria-label={card.title}>
               <header>
                 <button className="grip" aria-label={`Move ${card.title}. Use the arrow keys`} onPointerDown={drag(s.id)} onKeyDown={(e) => { const a = arrows[e.key]; if (a) { e.preventDefault(); move(s.id, i + a[0] + a[1]); } }}><GripVertical size={16} strokeWidth={1.5} /></button>
                 <h2>{card.title}</h2>
